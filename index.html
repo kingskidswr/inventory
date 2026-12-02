@@ -80,12 +80,36 @@ dialog h2{font-size:20px;margin-bottom:6px}
 #camBox.on{display:flex}
 #camHead{display:flex;justify-content:space-between;align-items:center;padding:calc(10px + env(safe-area-inset-top)) 14px 10px;color:#fff;gap:10px}
 #camHead b{font-size:17px}
-#reader{flex:1;position:relative;overflow:hidden}
+#stage{flex:1;position:relative;overflow:hidden}#reader{position:absolute;inset:0}
 #reader video{width:100%!important;height:100%!important;object-fit:cover}
 #camMsg{padding:14px 16px calc(14px + env(safe-area-inset-bottom));background:#111;color:#fff;min-height:110px}
 #camMsg .big{font-size:26px;font-weight:700}
 #camMsg.ok .big{color:#7ee2a8}#camMsg.warn .big{color:#ff9a8f}
 #camMsg button.ghost{color:#fff;border-color:#777;background:#222}
+.mode{display:grid;grid-template-columns:1fr 1fr;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:4px;margin-bottom:12px}
+.mode button{background:transparent;color:var(--ink);min-height:48px;font-size:17px}
+.mode button.on{background:var(--teal);color:#fff;font-weight:700}
+.mode button.on[data-m=dmg]{background:#c8661a}
+body.dmg .big-btn{background:#c8661a}
+#camBox.dmg #camHead{background:#c8661a}
+#frame{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);border:4px solid rgba(255,255,255,.85);border-radius:12px;pointer-events:none;transition:border-color .12s,box-shadow .12s;overflow:hidden;z-index:2}
+#frame.reading{border-color:#ffd23f;box-shadow:0 0 0 4px rgba(255,210,63,.35)}
+#frame.ok{border-color:#3ee07f;box-shadow:0 0 0 8px rgba(62,224,127,.45)}
+#frame.dmg{border-color:#ff9a3c;box-shadow:0 0 0 8px rgba(255,154,60,.45)}
+#frame.bad{border-color:#ff5a4e;box-shadow:0 0 0 8px rgba(255,90,78,.45)}
+#frame i{position:absolute;left:4%;right:4%;height:2px;background:rgba(255,70,70,.85);box-shadow:0 0 6px rgba(255,70,70,.9);top:10%;animation:scan 1.8s ease-in-out infinite alternate}
+#frame.ok i,#frame.dmg i,#frame.bad i{opacity:0}
+@keyframes scan{to{top:88%}}
+#flash{position:absolute;left:50%;top:22%;transform:translate(-50%,-50%) scale(.9);background:rgba(20,120,60,.92);color:#fff;font-size:34px;font-weight:700;padding:14px 26px;border-radius:18px;opacity:0;pointer-events:none;z-index:3;white-space:nowrap;transition:opacity .15s,transform .15s}
+#flash.on{opacity:1;transform:translate(-50%,-50%) scale(1)}
+#flash.dmg{background:rgba(200,102,26,.95)}#flash.bad{background:rgba(190,40,30,.95)}
+.bump{animation:bump .35s ease-out;transform-origin:left center}
+.receipt .big,#camMsg .big{display:inline-block}
+#camBox.dmg #camMsg.ok .big{color:#ffb070}
+body.dmg .receipt.ok{background:var(--warnbg)}body.dmg .receipt.ok .big{color:#c8661a}
+@keyframes bump{40%{transform:scale(1.18)}}
+.split{font-size:15px;opacity:.9}
+@media(prefers-reduced-motion:reduce){#frame i{animation:none;top:50%}.bump{animation:none}}
 details{margin-top:18px}summary{cursor:pointer;color:var(--mute);min-height:44px;display:flex;align-items:center}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 @media(max-width:600px){table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:8px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:2px 12px;padding-inline-start:6.5em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:6em;margin-inline-start:-6em;color:var(--mute);font-size:13px}.stack td:empty{display:none}main{padding-top:14px}}
@@ -100,6 +124,7 @@ details{margin-top:18px}summary{cursor:pointer;color:var(--mute);min-height:44px
 <main>
   <div class="grid">
     <div class="panel">
+      <div class="mode" id="mode"><button data-m="ok" class="on">정상 책</button><button data-m="dmg">파손 책</button></div>
       <button class="big-btn" id="camBtn"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>카메라로 세기</button>
       <p class="muted" style="margin:10px 0 0">책 바코드를 비추면 1권씩 올라가요. 같은 책 다음 권은 <b>책을 카메라에서 잠깐 뗐다가</b> 비추세요.</p>
       <label for="manual">바코드가 안 읽히면 직접 입력</label>
@@ -126,7 +151,7 @@ details{margin-top:18px}summary{cursor:pointer;color:var(--mute);min-height:44px
   <div class="sec">
     <div class="filters">
       <div class="chips" id="fl">
-        <button data-f="done" class="on">센 책</button><button data-f="multi">2권 이상</button><button data-f="todo">아직 안 센 책</button><button data-f="unknown">목록에 없는 바코드</button>
+        <button data-f="done" class="on">센 책</button><button data-f="multi">2권 이상</button><button data-f="todo">아직 안 센 책</button><button data-f="dmg">파손 있음</button><button data-f="unknown">목록에 없는 바코드</button>
       </div>
       <input id="q" placeholder="제목·바코드·퀴즈 번호 검색" aria-label="검색">
     </div>
@@ -145,7 +170,7 @@ details{margin-top:18px}summary{cursor:pointer;color:var(--mute);min-height:44px
 
 <div id="camBox" role="dialog" aria-modal="true" aria-label="카메라">
   <div id="camHead"><b id="camT">책을 한 권씩 비추세요</b><button class="ghost" id="camClose" style="color:#fff;border-color:#fff6">닫기</button></div>
-  <div id="reader"></div>
+  <div id="stage"><div id="reader"></div><div id="frame"><i></i></div><div id="flash"></div></div>
   <div id="camMsg"><div style="color:#bbb">카메라를 켜는 중…</div></div>
 </div>
 <dialog id="dlg"></dialog>
@@ -168,18 +193,18 @@ const two=n=>String(n).padStart(2,'0');
 const stamp=t=>{const d=new Date(t);return `${d.getMonth()+1}/${d.getDate()} ${two(d.getHours())}:${two(d.getMinutes())}`};
 const fileStamp=()=>{const d=new Date();return `${d.getFullYear()}${two(d.getMonth()+1)}${two(d.getDate())}_${two(d.getHours())}${two(d.getMinutes())}`};
 
-const S={books:[],idx:new Map(),counts:new Map(),log:[],f:'done',bl:'all',limit:200,lastKey:'',sinceBackup:+(LS.get('inv.since')||0),lastBackup:+(LS.get('inv.lastBackup')||0)};
+const S={books:[],idx:new Map(),counts:new Map(),log:[],f:'done',bl:'all',limit:200,lastKey:'',mode:'ok',sinceBackup:+(LS.get('inv.since')||0),lastBackup:+(LS.get('inv.lastBackup')||0)};
 
 let tt;function toast(m,bad){const t=$('#toast');t.textContent=m;t.className='on'+(bad?' bad':'');clearTimeout(tt);tt=setTimeout(()=>t.className='',bad?5000:2500)}
 
 /* ---------- storage ---------- */
 function save(){
-  const obj={};for(const [k,c] of S.counts)obj[k]=[c.bc,c.count,c.at];
+  const obj={};for(const [k,c] of S.counts)obj[k]=[c.bc,c.count,c.at,c.dmg||0];
   const ok=LS.set('inv.counts',JSON.stringify(obj));LS.set('inv.log',JSON.stringify(S.log.slice(0,30)));LS.set('inv.since',String(S.sinceBackup));
   if(!ok)toast('핸드폰에 저장하지 못했어요. 지금 결과 엑셀을 받아 두세요.',1);
 }
 function loadCounts(){
-  try{const o=JSON.parse(LS.get('inv.counts')||'{}');for(const k in o){const [bc,count,at]=o[k];if(count>0)S.counts.set(k,{bc,count,at})}}catch(e){}
+  try{const o=JSON.parse(LS.get('inv.counts')||'{}');for(const k in o){const [bc,count,at,dmg]=o[k];if(count>0||dmg>0)S.counts.set(k,{bc,count:count||0,dmg:dmg||0,at})}}catch(e){}
   try{S.log=JSON.parse(LS.get('inv.log')||'[]')}catch(e){S.log=[]}
 }
 try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
@@ -198,36 +223,48 @@ async function loadBooks(){
 }
 
 /* ---------- counting ---------- */
-function add(code,delta,fromCam){
+const tot=c=>c?(c.count||0)+(c.dmg||0):0;
+function add(code,delta,fromCam,mode){
   const k=bkey(code);if(!k)return;
+  const m=mode||S.mode,field=m==='dmg'?'dmg':'count';
   const b=S.idx.get(k);
-  const cur=S.counts.get(k)||{bc:b?b.b:String(code).trim(),count:0,at:0};
-  const next=Math.max(0,cur.count+delta);
-  if(next===cur.count)return;
-  if(next)S.counts.set(k,{...cur,count:next,at:Date.now()});else S.counts.delete(k);
-  S.lastKey=k;S.sinceBackup+=1;
-  S.log.unshift({k,bc:cur.bc,d:delta,n:next,at:Date.now()});S.log=S.log.slice(0,30);
+  const cur=S.counts.get(k)||{bc:b?b.b:String(code).trim(),count:0,dmg:0,at:0};
+  const next=Math.max(0,(cur[field]||0)+delta);
+  if(next===(cur[field]||0))return;
+  const upd={...cur,[field]:next,at:Date.now()};
+  if(tot(upd))S.counts.set(k,upd);else S.counts.delete(k);
+  S.lastKey=k;S.lastMode=m;S.sinceBackup+=1;
+  S.log.unshift({k,bc:cur.bc,d:delta,n:next,m,at:Date.now()});S.log=S.log.slice(0,30);
   save();
   if(delta>0)beep(!!b);
-  showLast();renderSummary();renderRecent();
+  if(fromCam)camFeedback(!b?'bad':m==='dmg'?'dmg':'ok',!b?'목록에 없음':(m==='dmg'?`파손 ${next}권째`:`✓ ${next}권째`));
+  showLast(true);renderSummary();renderRecent();
   clearTimeout(add.t);add.t=setTimeout(renderList,400);
 }
 function cardHtml(k){
-  const b=S.idx.get(k),c=S.counts.get(k),n=c?c.count:0,bc=b?b.b:(c?c.bc:k);
-  const btns=`<div class="adj"><button class="ghost" data-adj="-1" data-bc="${esc(bc)}">−1</button><button class="ghost" data-adj="1" data-bc="${esc(bc)}">+1</button></div>`;
-  if(!b)return{kind:'warn',html:`<div class="big">목록에 없는 바코드 · ${n}권</div><div>${esc(bc)}</div><div>엑셀 목록에 없는 바코드예요. 바코드를 확인해 주세요. 결과 엑셀의 “목록에 없는 바코드” 시트에 따로 모아 드려요.</div>${btns}`};
-  return{kind:'ok',html:`<div class="big">${n}권째</div><div class="ttl en">${esc(b.t)}</div><div>${arTag(b.bl)} ${esc(b.a)} · 바코드 ${esc(b.b)}${b.q?` · 퀴즈 ${esc(b.q)}`:''}</div>${btns}`};
+  const b=S.idx.get(k),c=S.counts.get(k)||{count:0,dmg:0},bc=b?b.b:(c.bc||k),m=S.mode;
+  const n=m==='dmg'?c.dmg||0:c.count||0;
+  const lbl=m==='dmg'?'파손 ':'';
+  const btns=`<div class="adj"><button class="ghost" data-adj="-1" data-m="${m}" data-bc="${esc(bc)}">${lbl}−1</button><button class="ghost" data-adj="1" data-m="${m}" data-bc="${esc(bc)}">${lbl}+1</button></div>`;
+  const split=`<div class="split">정상 ${c.count||0}권 · 파손 ${c.dmg||0}권</div>`;
+  if(!b)return{kind:'warn',html:`<div class="big">목록에 없는 바코드</div><div>${esc(bc)}</div>${split}<div>엑셀 목록에 없는 바코드예요. 바코드를 확인해 주세요. 결과 엑셀의 “목록에 없는 바코드” 시트에 따로 모아 드려요.</div>${btns}`};
+  return{kind:'ok',html:`<div class="big">${m==='dmg'?`파손 ${n}권째`:`${n}권째`}</div><div class="ttl en">${esc(b.t)}</div><div>${arTag(b.bl)} ${esc(b.a)} · 바코드 ${esc(b.b)}${b.q?` · 퀴즈 ${esc(b.q)}`:''}</div>${split}${btns}`};
 }
-function showLast(){
+function showLast(bump){
   if(!S.lastKey)return;
   const {kind,html}=cardHtml(S.lastKey);
   const el=$('#last');el.className='receipt '+kind;el.innerHTML=html;
   if(cam.on){const c=$('#camMsg');c.className=kind;c.innerHTML=html}
+  if(bump)for(const x of document.querySelectorAll('#last .big,#camMsg .big')){x.classList.remove('bump');void x.offsetWidth;x.classList.add('bump')}
 }
 function renderRecent(){
-  $('#recent').innerHTML=S.log.length?'<div class="muted" style="border:0;padding-bottom:0">최근 기록</div>'+S.log.slice(0,8).map(l=>{const b=S.idx.get(l.k);return `<div><span>${l.d>0?'+1':'−1'} ${esc(b?b.t:l.bc+' (목록에 없음)')}</span><span class="muted">${l.n}권 · ${stamp(l.at).split(' ')[1]}</span></div>`}).join(''):'';
+  $('#recent').innerHTML=S.log.length?'<div class="muted" style="border:0;padding-bottom:0">최근 기록</div>'+S.log.slice(0,8).map(l=>{const b=S.idx.get(l.k);return `<div><span>${l.d>0?'+1':'−1'}${l.m==='dmg'?' 파손':''} ${esc(b?b.t:l.bc+' (목록에 없음)')}</span><span class="muted">${l.m==='dmg'?'파손 ':''}${l.n}권 · ${stamp(l.at).split(' ')[1]}</span></div>`}).join(''):'';
 }
-document.addEventListener('click',e=>{const b=e.target.closest('[data-adj]');if(b)add(b.dataset.bc,+b.dataset.adj,false)});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-adj]');if(b)add(b.dataset.bc,+b.dataset.adj,false,b.dataset.m||S.mode)});
+$('#mode').onclick=e=>{const b=e.target.closest('button');if(!b)return;setMode(b.dataset.m)};
+function setMode(m){S.mode=m;document.querySelectorAll('#mode button').forEach(x=>x.classList.toggle('on',x.dataset.m===m));document.body.classList.toggle('dmg',m==='dmg');
+  $('#camBtn').lastChild.textContent=m==='dmg'?'카메라로 파손 책 세기':'카메라로 세기';showLast();renderList();
+  toast(m==='dmg'?'파손 책 모드: 지금부터 찍는 책은 “파손”으로 세어져요':'정상 책 모드로 돌아왔어요')}
 
 $('#manual').addEventListener('keydown',e=>{
   if(e.key!=='Enter')return;e.preventDefault();
@@ -255,12 +292,23 @@ function onCode(text){
   if(cam.active.k===k&&now-cam.active.last<1000){cam.active.last=now;return}
   if(cam.cand.k===k&&now-cam.cand.at<1500){cam.cand={};cam.active={k,last:now};add(String(text).trim(),1,true);return}
   cam.cand={k,at:now};
+  if(!cam.hold)setFrame('reading',1600);
 }
+/* 네모 칸 색: 노랑=읽는 중, 초록=셌어요, 주황=파손으로 셌어요, 빨강=목록에 없음 */
+function setFrame(st,ms){const f=$('#frame');f.className=st;clearTimeout(setFrame.t);if(ms)setFrame.t=setTimeout(()=>{f.className='';cam.hold=false},ms)}
+function camFeedback(kind,text){
+  cam.hold=true;setFrame(kind,650);
+  const fl=$('#flash');fl.textContent=text;fl.className='on '+kind;clearTimeout(camFeedback.t);camFeedback.t=setTimeout(()=>fl.className=kind,600);
+}
+function placeFrame(){const r=$('#stage'),w=r.clientWidth,h=r.clientHeight,f=$('#frame');f.style.width=Math.floor(Math.min(w*.86,360))+'px';f.style.height=Math.floor(Math.min(h*.4,170))+'px'}
+addEventListener('resize',()=>{if(cam.on)placeFrame()});
 $('#camBtn').onclick=async()=>{
   if(!S.books.length)return toast('책 목록을 아직 못 불러왔어요',1);
   cam.cand={};cam.active={};
   $('#camMsg').className='';$('#camMsg').innerHTML='<div style="color:#bbb">카메라를 켜는 중…</div>';
-  $('#camBox').classList.add('on');cam.on=true;
+  $('#camBox').classList.add('on');$('#camBox').classList.toggle('dmg',S.mode==='dmg');cam.on=true;cam.hold=false;
+  $('#camT').textContent=S.mode==='dmg'?'파손 책 세는 중 — 한 권씩 비추세요':'책을 한 권씩 비추세요';
+  setFrame('');placeFrame();
   try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();actx.resume&&actx.resume()}catch(e){}
   try{
     await loadScript(QR_URL,'Html5Qrcode');
@@ -268,7 +316,8 @@ $('#camBtn').onclick=async()=>{
     cam.q=new window.Html5Qrcode('reader',{verbose:false,useBarCodeDetectorIfSupported:true,formatsToSupport:[F.CODE_128,F.CODE_39,F.CODE_93,F.CODABAR,F.ITF,F.EAN_13,F.EAN_8,F.UPC_A,F.UPC_E,F.QR_CODE]});
     await cam.q.start({facingMode:'environment'},{fps:12,qrbox:(w,h)=>({width:Math.floor(Math.min(w*.86,360)),height:Math.floor(Math.min(h*.4,170))})},onCode,()=>{});
     if(!cam.on)return stopCam();
-    if(S.lastKey)showLast();else $('#camMsg').innerHTML='<div style="color:#bbb">바코드를 네모 칸 안에 가로로 맞춰 주세요.</div>';
+    placeFrame();
+    if(S.lastKey)showLast();else $('#camMsg').innerHTML='<div style="color:#bbb">바코드를 네모 칸 안에 가로로 맞춰 주세요. 칸이 <b style="color:#ffd23f">노랑</b>이면 읽는 중, <b style="color:#3ee07f">초록</b>이면 세어진 거예요. 아이폰 무음 모드에서는 소리가 나지 않아요.</div>';
   }catch(e){
     const m=String(e&&(e.name||e.message||e));
     $('#camMsg').className='warn';
@@ -280,17 +329,17 @@ $('#camClose').onclick=()=>{cam.on=false;$('#camBox').classList.remove('on');sto
 
 /* ---------- summary & list ---------- */
 function numbers(){
-  const listed=S.books.filter(b=>b.b);let done=0,copies=0,multi=0;
-  for(const b of listed){const c=S.counts.get(bkey(b.b));if(c){done++;copies+=c.count;if(c.count>1)multi++}}
-  let unknown=0,unknownCopies=0;for(const [k,c] of S.counts)if(!S.idx.has(k)){unknown++;unknownCopies+=c.count}
-  return{listed:listed.length,done,copies,multi,unknown,unknownCopies,todo:listed.length-done};
+  const listed=S.books.filter(b=>b.b);let done=0,copies=0,dmg=0,multi=0,dmgT=0;
+  for(const b of listed){const c=S.counts.get(bkey(b.b));if(c&&tot(c)){done++;copies+=c.count||0;dmg+=c.dmg||0;if(tot(c)>1)multi++;if(c.dmg)dmgT++}}
+  let unknown=0,unknownCopies=0;for(const [k,c] of S.counts)if(!S.idx.has(k)){unknown++;unknownCopies+=tot(c)}
+  return{listed:listed.length,done,copies,dmg,dmgT,multi,unknown,unknownCopies,todo:listed.length-done};
 }
 function renderSummary(){
   const x=numbers(),pct=x.listed?Math.floor(x.done/x.listed*1000)/10:0;
-  $('#stats').innerHTML=`<div class="stat"><b>${x.done.toLocaleString()}</b>종 셈 / ${x.listed.toLocaleString()}종</div><div class="stat"><b>${(x.copies+x.unknownCopies).toLocaleString()}</b>권 찍음</div><div class="stat"><b>${x.multi.toLocaleString()}</b>종이 2권 이상</div><div class="stat${x.unknown?' late':''}"><b>${x.unknown}</b>개 목록에 없는 바코드</div>`;
+  $('#stats').innerHTML=`<div class="stat"><b>${x.done.toLocaleString()}</b>종 셈 / ${x.listed.toLocaleString()}종</div><div class="stat"><b>${(x.copies+x.dmg+x.unknownCopies).toLocaleString()}</b>권 찍음<div class="muted">정상 ${x.copies.toLocaleString()} · 파손 ${x.dmg.toLocaleString()}</div></div><div class="stat"><b>${x.multi.toLocaleString()}</b>종이 2권 이상</div><div class="stat${x.unknown?' late':''}"><b>${x.unknown}</b>개 목록에 없는 바코드</div>`;
   $('#barI').style.width=pct+'%';
   $('#barT').textContent=`목록의 ${pct}% 확인 · 아직 안 센 책 ${x.todo.toLocaleString()}종`;
-  const lbl={done:'센 책',multi:'2권 이상',todo:'아직 안 센 책',unknown:'목록에 없는 바코드'},n={done:x.done,multi:x.multi,todo:x.todo,unknown:x.unknown};
+  const lbl={done:'센 책',multi:'2권 이상',todo:'아직 안 센 책',dmg:'파손 있음',unknown:'목록에 없는 바코드'},n={done:x.done,multi:x.multi,todo:x.todo,dmg:x.dmgT,unknown:x.unknown};
   document.querySelectorAll('#fl button').forEach(b=>b.textContent=`${lbl[b.dataset.f]} ${n[b.dataset.f].toLocaleString()}`);
   const need=S.counts.size&&(S.sinceBackup>=150||(S.lastBackup&&Date.now()-S.lastBackup>864e5&&S.sinceBackup>0)||(!S.lastBackup&&S.sinceBackup>=50));
   $('#bk').classList.toggle('on',!!need);
@@ -307,18 +356,19 @@ function rows(){
   if(q)list=list.filter(b=>norm(b.t).includes(q)||norm(b.a).includes(q)||bkey(b.b).includes(qk)||b.q===q);
   const r=list.map(b=>({k:bkey(b.b),b,c:S.counts.get(bkey(b.b))}));
   if(S.f==='todo')return r.filter(x=>!x.c).sort((a,b)=>(a.b.bl??99)-(b.b.bl??99)||a.b.t.localeCompare(b.b.t));
-  return r.filter(x=>x.c&&(S.f!=='multi'||x.c.count>1)).sort((a,b)=>b.c.at-a.c.at);
+  return r.filter(x=>x.c&&tot(x.c)&&(S.f!=='multi'||tot(x.c)>1)&&(S.f!=='dmg'||x.c.dmg>0)).sort((a,b)=>b.c.at-a.c.at);
 }
 function renderList(){
   const cnt={};S.books.forEach(b=>{const k=band(b.bl);cnt[k]=(cnt[k]||0)+1});
   $('#blc').innerHTML=S.f==='unknown'?'':[['all','전체',null]].concat([0,1,2,3,4,5,6,7].filter(i=>cnt[i]).map(i=>[String(i),i===7?'BL 7+':`BL ${i}점대`,AR_C[i]])).concat(cnt[-1]?[['-1','BL 없음','#9aa3ab']]:[]).map(([k,t,c])=>`<button data-a="${k}" class="${S.bl===k?'on':''}" ${c?`style="--c:${c}"`:''}>${c?'<i></i>':''}${t}</button>`).join('');
   const r=rows(),shown=r.slice(0,S.limit);
-  if(!r.length){$('#list').innerHTML=`<div class="empty panel">${S.f==='todo'?'이 조건의 책은 모두 셌어요.':S.f==='unknown'?'목록에 없는 바코드는 아직 없어요.':'아직 센 책이 없어요. 위의 “카메라로 세기”를 눌러 시작하세요.'}</div>`;return}
-  const adj=bc=>`<button class="sm ghost" data-adj="-1" data-bc="${esc(bc)}" aria-label="1권 빼기">−</button> <button class="sm ghost" data-adj="1" data-bc="${esc(bc)}" aria-label="1권 더하기">+</button>`;
-  const head=S.f==='unknown'?'<tr><th>바코드</th><th class="n">센 권수</th><th class="n">찍은 시각</th><th></th></tr>':'<tr><th>BL</th><th>제목</th><th>저자</th><th>바코드</th><th>퀴즈 번호</th><th class="n">센 권수</th><th></th></tr>';
-  const body=S.f==='unknown'?shown.map(x=>`<tr><td>${esc(x.c.bc)}</td><td class="n"><b>${x.c.count}</b>권</td><td class="n">${stamp(x.c.at)}</td><td class="n">${adj(x.c.bc)}</td></tr>`).join('')
-    :shown.map(x=>`<tr><td>${arTag(x.b.bl)}</td><td class="en">${esc(x.b.t)}</td><td>${esc(x.b.a)}</td><td>${esc(x.b.b)}</td><td>${esc(x.b.q)}</td><td class="n"><b>${x.c?x.c.count:0}</b>권</td><td class="n">${adj(x.b.b)}</td></tr>`).join('');
-  $('#list').innerHTML=`<p class="muted">${r.length.toLocaleString()}개${r.length>shown.length?` 중 ${shown.length}개 표시`:''}</p><table class="stack"><thead>${head}</thead><tbody>${body}</tbody></table>${r.length>shown.length?'<div class="acts" style="justify-content:center"><button class="ghost" id="more">더 보기</button></div>':''}`;
+  if(!r.length){$('#list').innerHTML=`<div class="empty panel">${S.f==='todo'?'이 조건의 책은 모두 셌어요.':S.f==='unknown'?'목록에 없는 바코드는 아직 없어요.':S.f==='dmg'?'파손으로 센 책은 아직 없어요.':'아직 센 책이 없어요. 위의 “카메라로 세기”를 눌러 시작하세요.'}</div>`;return}
+  const lb=S.mode==='dmg'?'파손 ':'';
+  const adj=bc=>`<button class="sm ghost" data-adj="-1" data-bc="${esc(bc)}" aria-label="${lb}1권 빼기">${lb}−</button> <button class="sm ghost" data-adj="1" data-bc="${esc(bc)}" aria-label="${lb}1권 더하기">${lb}+</button>`;
+  const head=S.f==='unknown'?'<tr><th>바코드</th><th class="n">정상</th><th class="n">파손</th><th class="n">찍은 시각</th><th></th></tr>':'<tr><th>BL</th><th>제목</th><th>저자</th><th>바코드</th><th>퀴즈 번호</th><th class="n">정상</th><th class="n">파손</th><th></th></tr>';
+  const body=S.f==='unknown'?shown.map(x=>`<tr><td>${esc(x.c.bc)}</td><td class="n"><b>${x.c.count||0}</b>권</td><td class="n">${x.c.dmg||0}권</td><td class="n">${stamp(x.c.at)}</td><td class="n">${adj(x.c.bc)}</td></tr>`).join('')
+    :shown.map(x=>`<tr><td>${arTag(x.b.bl)}</td><td class="en">${esc(x.b.t)}</td><td>${esc(x.b.a)}</td><td>${esc(x.b.b)}</td><td>${esc(x.b.q)}</td><td class="n"><b>${x.c?x.c.count||0:0}</b>권</td><td class="n">${x.c&&x.c.dmg?`<b style="color:#c8661a">${x.c.dmg}</b>권`:'0권'}</td><td class="n">${adj(x.b.b)}</td></tr>`).join('');
+  $('#list').innerHTML=`<p class="muted">${r.length.toLocaleString()}개${r.length>shown.length?` 중 ${shown.length}개 표시`:''} · ± 버튼은 지금 모드(${S.mode==='dmg'?'파손 책':'정상 책'})에 적용돼요</p><table class="stack"><thead>${head}</thead><tbody>${body}</tbody></table>${r.length>shown.length?'<div class="acts" style="justify-content:center"><button class="ghost" id="more">더 보기</button></div>':''}`;
   const m=$('#more');if(m)m.onclick=()=>{S.limit+=500;renderList()};
 }
 
@@ -330,17 +380,18 @@ function ask(text,yes){return new Promise(res=>{let done=false;
   dlg.addEventListener('close',()=>{if(!done)res(false)},{once:true});dlg.showModal()})}
 
 /* ---------- excel ---------- */
-const HEAD=['엑셀 줄','바코드','제목','저자','AR 퀴즈 번호','IL','BL','AR 포인트','센 권수','상태'];
+const HEAD=['엑셀 줄','바코드','제목','저자','AR 퀴즈 번호','IL','BL','AR 포인트','정상','파손','합계','상태'];
 $('#xlsx').onclick=$('#bkNow').onclick=async()=>{
   let X;try{X=await loadScript(XLSX_URL,'XLSX')}catch(e){return toast('엑셀 도구를 불러오지 못했어요. 인터넷 연결을 확인해 주세요.',1)}
-  const data=S.books.map(b=>{const c=b.b?S.counts.get(bkey(b.b)):null,n=c?c.count:0;return[b.row??'',b.b,b.t,b.a,b.q,b.il,b.bl??'',b.p??'',n,!b.b?'바코드 없음':n===0?'안 셈':n>1?'2권 이상':'1권']});
-  const unk=[...S.counts.entries()].filter(([k])=>!S.idx.has(k)).map(([k,c])=>[c.bc,c.count,stamp(c.at)]);
+  const data=S.books.map(b=>{const c=b.b?S.counts.get(bkey(b.b)):null,n=c?c.count||0:0,d=c?c.dmg||0:0;
+    return[b.row??'',b.b,b.t,b.a,b.q,b.il,b.bl??'',b.p??'',n,d,n+d,!b.b?'바코드 없음':n+d===0?'안 셈':n===0?'파손만 있음':n>1?'2권 이상':'1권']});
+  const unk=[...S.counts.entries()].filter(([k])=>!S.idx.has(k)).map(([k,c])=>[c.bc,c.count||0,c.dmg||0,stamp(c.at)]);
   const x=numbers();
   const wb=X.utils.book_new();
-  const ws=X.utils.aoa_to_sheet([HEAD,...data]);ws['!cols']=[{wch:6},{wch:9},{wch:44},{wch:22},{wch:11},{wch:5},{wch:5},{wch:8},{wch:8},{wch:10}];ws['!autofilter']={ref:`A1:J${data.length+1}`};
+  const ws=X.utils.aoa_to_sheet([HEAD,...data]);ws['!cols']=[{wch:6},{wch:9},{wch:44},{wch:22},{wch:11},{wch:5},{wch:5},{wch:8},{wch:6},{wch:6},{wch:6},{wch:11}];ws['!autofilter']={ref:`A1:L${data.length+1}`};
   X.utils.book_append_sheet(wb,ws,'재고 조사 결과');
-  X.utils.book_append_sheet(wb,X.utils.aoa_to_sheet([['바코드','센 권수','마지막으로 찍은 시각'],...unk]),'목록에 없는 바코드');
-  X.utils.book_append_sheet(wb,X.utils.aoa_to_sheet([['항목','값'],['저장한 시각',stamp(Date.now())],['목록',x.listed],['센 책(종)',x.done],['찍은 권수(목록에 있는 책)',x.copies],['2권 이상(종)',x.multi],['아직 안 센 책(종)',x.todo],['목록에 없는 바코드(개)',x.unknown]]),'요약');
+  X.utils.book_append_sheet(wb,X.utils.aoa_to_sheet([['바코드','정상','파손','마지막으로 찍은 시각'],...unk]),'목록에 없는 바코드');
+  X.utils.book_append_sheet(wb,X.utils.aoa_to_sheet([['항목','값'],['저장한 시각',stamp(Date.now())],['목록',x.listed],['센 책(종)',x.done],['정상 권수(목록에 있는 책)',x.copies],['파손 권수(목록에 있는 책)',x.dmg],['파손이 있는 책(종)',x.dmgT],['2권 이상(종)',x.multi],['아직 안 센 책(종)',x.todo],['목록에 없는 바코드(개)',x.unknown]]),'요약');
   X.writeFile(wb,`재고조사_${fileStamp()}.xlsx`);
   S.sinceBackup=0;S.lastBackup=Date.now();LS.set('inv.since','0');LS.set('inv.lastBackup',String(S.lastBackup));renderSummary();
   toast('엑셀을 저장했어요. 핸드폰의 “다운로드”나 “파일” 앱에서 볼 수 있어요.');
@@ -352,12 +403,14 @@ $('#restoreF').onchange=async e=>{
   try{
     const wb=await readXlsx(f),X=window.XLSX;
     const ws=wb.Sheets['재고 조사 결과'];if(!ws)throw new Error('이 앱에서 받은 결과 엑셀이 아니에요.');
-    const r=X.utils.sheet_to_json(ws,{header:1,defval:'',raw:false});const h=r[0].map(String),ib=h.indexOf('바코드'),ic=h.indexOf('센 권수');
+    const r=X.utils.sheet_to_json(ws,{header:1,defval:'',raw:false});const h=r[0].map(String),ib=h.indexOf('바코드'),ic=h.indexOf('정상')>=0?h.indexOf('정상'):h.indexOf('센 권수'),idm=h.indexOf('파손');
     if(ib<0||ic<0)throw new Error('바코드·센 권수 칸을 찾지 못했어요.');
     const m=new Map(),now=Date.now();
-    for(const row of r.slice(1)){const bc=String(row[ib]).trim(),n=parseInt(row[ic],10)||0;if(bc&&n>0)m.set(bkey(bc),{bc,count:n,at:now})}
-    const u=wb.Sheets['목록에 없는 바코드'];if(u)for(const row of X.utils.sheet_to_json(u,{header:1,defval:'',raw:false}).slice(1)){const bc=String(row[0]).trim(),n=parseInt(row[1],10)||0;if(bc&&n>0)m.set(bkey(bc),{bc,count:n,at:now})}
-    let total=0;for(const c of m.values())total+=c.count;
+    for(const row of r.slice(1)){const bc=String(row[ib]).trim(),n=parseInt(row[ic],10)||0,d=idm>=0?parseInt(row[idm],10)||0:0;if(bc&&n+d>0)m.set(bkey(bc),{bc,count:n,dmg:d,at:now})}
+    const u=wb.Sheets['목록에 없는 바코드'];
+    if(u){const ur=X.utils.sheet_to_json(u,{header:1,defval:'',raw:false}),uh=ur[0].map(String),ud=uh.indexOf('파손');
+      for(const row of ur.slice(1)){const bc=String(row[0]).trim(),n=parseInt(row[1],10)||0,d=ud>=0?parseInt(row[ud],10)||0:0;if(bc&&n+d>0)m.set(bkey(bc),{bc,count:n,dmg:d,at:now})}}
+    let total=0;for(const c of m.values())total+=tot(c);
     if(!await ask(`백업 파일의 ${m.size.toLocaleString()}종 · ${total.toLocaleString()}권으로 바꿀까요? 지금 이 핸드폰에 있는 숫자는 백업 파일 숫자로 바뀌어요.`,'바꾸기'))return;
     S.counts=m;S.log=[];S.lastKey='';S.sinceBackup=0;S.lastBackup=now;LS.set('inv.lastBackup',String(now));save();
     $('#last').className='receipt';$('#last').innerHTML='<div class="muted">백업에서 이어서 시작해요.</div>';renderAll();toast('백업에서 불러왔어요');
@@ -365,7 +418,7 @@ $('#restoreF').onchange=async e=>{
 };
 $('#reset').onclick=async()=>{
   const x=numbers();
-  if(!await ask(`센 기록 ${(x.copies+x.unknownCopies).toLocaleString()}권을 모두 지우고 처음부터 할까요? 먼저 결과 엑셀을 받아 두세요. 지우면 되돌릴 수 없어요.`,'모두 지우기'))return;
+  if(!await ask(`센 기록 ${(x.copies+x.dmg+x.unknownCopies).toLocaleString()}권을 모두 지우고 처음부터 할까요? 먼저 결과 엑셀을 받아 두세요. 지우면 되돌릴 수 없어요.`,'모두 지우기'))return;
   S.counts=new Map();S.log=[];S.lastKey='';S.sinceBackup=0;save();
   $('#last').className='receipt';$('#last').innerHTML='<div class="muted">처음부터 시작해요.</div>';renderAll();
 };
